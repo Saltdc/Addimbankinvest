@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aurora Capital Online Banking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #0b1020;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      background: #020617;
+      border-radius: 18px;
+      padding: 3px;
+      max-width: 980px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .app-inner {
+      background: radial-gradient(circle at top left, #1e293b, #020617 60%);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .app-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      color: #e5e7eb;
+      border-right: 1px solid rgba(148, 163, 184, 0.24);
+      padding-right: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+        padding-bottom: 16px;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: conic-gradient(from 160deg, #4ade80, #22c55e, #8b5cf6, #4ade80);
+      padding: 2px;
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand-text-title {
+      font-weight: 700;
+      color: #e5e7eb;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-list {
+      list-style: none;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .sidebar-list li {
+      padding: 6px 10px;
+      border-radius: 999px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: default;
+    }
+
+    .sidebar-list li.is-active {
+      background: rgba(34, 197, 94, 0.14);
+      color: #bbf7d0;
+    }
+
+    .sidebar-list li span.badge {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-footer {
+      margin-top: 32px;
+      font-size: 10px;
+      color: #6b7280;
+      line-height: 1.4;
+    }
+
+    .sidebar-footer strong {
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .main {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(12px);
+      color: #e5e7eb;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .main-header h1 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .main-header-sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .pill {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 4px 10px;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .login-card,
+    .dashboard {
+      margin-top: 8px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: #d1d5db;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.3);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 8px 14px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 10px 22px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(34, 197, 94, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 16px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #fecaca;
+    }
+
+    .success {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #bbf7d0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .balance-amount {
+      font-size: 28px;
+      font-weight: 700;
+      color: #bbf7d0;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .meta-line strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .transactions-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .transactions-table th,
+    .transactions-table td {
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .transactions-table th {
+      font-size: 11px;
+      color: #9ca3af;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .transactions-table tr + tr td {
+      border-top: 1px dashed rgba(31, 41, 55, 0.9);
+    }
+
+    .amount-pos {
+      color: #bbf7d0;
+    }
+
+    .amount-neg {
+      color: #fecaca;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+
+    .transfer-header {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .transfer-note {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .badge-soft {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: rgba(34, 197, 94, 0.08);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-inner">
+      <!-- LEFT SIDEBAR (FAKE NAV) -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">
+            <div class="brand-logo-inner">AC</div>
+          </div>
+          <div>
+            <div class="brand-text-title">Aurora Capital</div>
+            <div class="brand-text-sub">Private Online Banking</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Navigation</div>
+          <ul class="sidebar-list">
+            <li class="is-active">
+              <span>Dashboard</span>
+              <span class="badge">Active</span>
+            </li>
+            <li>
+              <span>Accounts</span>
+              <span class="badge">Primary</span>
+            </li>
+            <li>
+              <span>Payments</span>
+              <span class="badge">Disabled</span>
+            </li>
+            <li>
+              <span>Statements</span>
+              <span class="badge">PDF</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <strong>Educational Demo Only</strong><br />
+          Not a real bank. No real transactions are processed.<br /><br />
+          For support in this mock environment, email:<br />
+          <strong>support@auroracapitalbank.com</strong>
+        </div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <main class="main">
+        <div class="main-header">
+          <div>
+            <h1>Secure Client Login</h1>
+            <div class="main-header-sub">
+              Environment: <strong>Sandbox / Read-only balance</strong>
+            </div>
+          </div>
+          <div class="pill">
+            Status: <span style="color:#4ade80;font-weight:500;">Online</span>
+          </div>
+        </div>
+
+        <!-- LOGIN CARD -->
+        <section id="loginSection" class="login-card">
+          <div class="card">
+            <div class="card-title">Sign in to your Aurora Capital account</div>
+            <div class="card-subtitle">
+              Use the credentials provided by your instructor to access this demo account.
+            </div>
+
+            <form id="loginForm">
+              <div class="field">
+                <label for="username">Username</label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  placeholder="e.g. Donald Amaia"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="password">Password</label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Log in</button>
+                <button type="button" class="btn btn-secondary" disabled>
+                  Forgot password
+                </button>
+              </div>
+
+              <div id="loginError" class="error" style="display:none;">
+                Incorrect username or password. Please check your details.
+              </div>
+            </form>
+
+            <div style="margin-top:10px;font-size:11px;color:#9ca3af;">
+              <strong>Demo credentials:</strong><br />
+              Username: <code>Donald Amaia</code><br />
+              Password: <code>Love1241</code>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARD (SHOWN AFTER LOGIN) -->
+        <section id="dashboardSection" class="dashboard" style="display:none;">
+          <div class="main-header" style="margin-bottom:10px;">
+            <div>
+              <h1>Account overview</h1>
+              <div class="main-header-sub">
+                Welcome back, <span id="welcomeName">Client</span>.
+                Primary account is read-only for this demo.
+              </div>
+            </div>
+            <div class="pill">
+              Last sign-in: <span id="lastLogin">Just now</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Balance card -->
+            <div class="card">
+              <div class="card-title">Current balance</div>
+              <div class="card-subtitle">
+                Checking • Account ending in 4821
+              </div>
+
+              <div class="balance-amount">$2,345,678.90</div>
+              <div class="balance-label">Available balance (USD)</div>
+
+              <div class="meta-line">
+                <span>Ledger balance<br /><strong>$2,345,678.90</strong></span>
+                <span>Holds &amp; pending<br /><strong>$0.00</strong></span>
+                <span>Account type<br /><strong>Business Platinum</strong></span>
+              </div>
+            </div>
+
+            <!-- Transfer form -->
+            <div class="card">
+              <div class="transfer-header">
+                Send funds
+                <span class="badge-soft">Demo only – transfers disabled</span>
+              </div>
+              <div class="transfer-note">
+                This environment mimics a live bank, but outgoing payments are blocked.
+                Attempting to send will instruct you to contact customer service.
+              </div>
+
+              <form id="transferForm">
+                <div class="field">
+                  <label for="toAccount">Recipient / Account</label>
+                  <input
+                    id="toAccount"
+                    name="toAccount"
+                    type="text"
+                    placeholder="Enter recipient name or account number"
+                    required
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="amount">Amount (USD)</label>
+                  <input
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="memo">Reference / Memo (optional)</label>
+                  <input
+                    id="memo"
+                    name="memo"
+                    type="text"
+                    placeholder="Invoice #1027, rent, salary, etc."
+                  />
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary">
+                    Send payment
+                  </button>
+                  <button type="button" class="btn btn-secondary" disabled>
+                    Schedule later
+                  </button>
+                </div>
+
+                <div id="transferMessage" class="success" style="display:none;"></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Transactions -->
+          <div class="card" style="margin-top:12px;">
+            <div class="card-title">
+              Recent activity
+              <span class="tag">Last 10 transactions</span>
+            </div>
+            <div class="card-subtitle">
+              This is sample history to make the demo look like a real account.
+            </div>
+
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Type</th>
+                  <th style="text-align:right;">Amount</th>
+                  <th style="text-align:right;">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2025-11-21</td>
+                  <td>Incoming wire • Project settlement</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $850,000.00</td>
+                  <td style="text-align:right;">$2,345,678.90</td>
+                </tr>
+                <tr>
+                  <td>2025-11-18</td>
+                  <td>Outgoing ACH • Payroll batch</td>
+                  <td>Debit</td>
+                  <td style="text-align:right;" class="amount-neg">− $120,450.20</td>
+                  <td style="text-align:right;">$1,495,678.90</td>
+                </tr>
+                <tr>
+                  <td>2025-11-15</td>
+                  <td>Incoming wire • Capital contribution</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $750,000.00</td>
+                  <td style="text-align:right;">$1,616,129.10</td>
+                </tr>
+                <tr>
+                  <td>2025-11-10</td>
+                  <td>Outgoing wire • Vendor payment</td>
+                  <td>Debit</td>
+                  <td style="text-align:right;" class="amount-neg">− $65,200.00</td>
+                  <td style="text-align:right;">$866,129.10</td>
+                </tr>
+                <tr>
+                  <td>2025-11-05</td>
+                  <td>ACH credit • Marketplace payout</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $128,300.00</td>
+                  <td style="text-align:right;">$931,329.10</td>
+                </tr>
+                <tr>
+                  <td>2025-11-01</td>
+                  <td>Card settlement • Travel expenses</td>
+                  <td>Debit</td>
+                  <td style="text-align:right;" class="amount-neg">− $18,950.75</td>
+                  <td style="text-align:right;">$803,029.10</td>
+                </tr>
+                <tr>
+                  <td>2025-10-29</td>
+                  <td>Lockbox deposit • Checks batch</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $210,000.00</td>
+                  <td style="text-align:right;">$821,979.85</td>
+                </tr>
+                <tr>
+                  <td>2025-10-24</td>
+                  <td>Outgoing ACH • Utilities</td>
+                  <td>Debit</td>
+                  <td style="text-align:right;" class="amount-neg">− $9,870.40</td>
+                  <td style="text-align:right;">$611,979.85</td>
+                </tr>
+                <tr>
+                  <td>2025-10-20</td>
+                  <td>Incoming wire • Client retainer</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $300,000.00</td>
+                  <td style="text-align:right;">$621,850.25</td>
+                </tr>
+                <tr>
+                  <td>2025-10-15</td>
+                  <td>Opening balance</td>
+                  <td>Credit</td>
+                  <td style="text-align:right;" class="amount-pos">+ $321,850.25</td>
+                  <td style="text-align:right;">$321,850.25</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const VALID_USERNAME = "Donald Amaia";
+    const VALID_PASSWORD = "Love1241";
+
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const welcomeName = document.getElementById("welcomeName");
+    const lastLogin = document.getElementById("lastLogin");
+    const transferForm = document.getElementById("transferForm");
+    const transferMessage = document.getElementById("transferMessage");
+
+    function formatNow() {
+      const now = new Date();
+      return now.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+        loginError.style.display = "none";
+        welcomeName.textContent = username;
+        lastLogin.textContent = formatNow();
+        loginSection.style.display = "none";
+        dashboardSection.style.display = "block";
+      } else {
+        loginError.style.display = "block";
+      }
+    });
+
+    transferForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      transferMessage.style.display = "block";
+      transferMessage.textContent =
+        "For security and compliance reasons, online transfers are disabled in this demo environment. Please contact Aurora Capital Customer Service to complete this transaction.";
+    });
+  </script>
+</body>
+</html>
